@@ -1,0 +1,17 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="pulseGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#007aff" />
+      <stop offset="100%" stop-color="#00c6ff" />
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="18" fill="url(#pulseGradient)"/>
+  <path d="M50,5 L50,25" stroke="url(#pulseGradient)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M85,15 L71,29" stroke="url(#pulseGradient)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M95,50 L75,50" stroke="url(#pulseGradient)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M85,85 L71,71" stroke="url(#pulseGradient)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M50,95 L50,75" stroke="url(#pulseGradient)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M15,85 L29,71" stroke="url(#pulseGradient)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M5,50 L25,50" stroke="url(#pulseGradient)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M15,15 L29,29" stroke="url(#pulseGradient)" stroke-width="4" stroke-linecap="round"/>
+</svg>

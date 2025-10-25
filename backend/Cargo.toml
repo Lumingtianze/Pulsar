@@ -1,0 +1,76 @@
+[package]
+name = "Pulsar"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# 核心 Web 框架，提供了 HTTP 服务器和路由功能
+actix-web = { version = "4", default-features = false, features = ["macros", "compress-gzip"] }
+# CORS 中间件，用于跨域请求
+actix-cors = "0.7"
+# 序列化和反序列化库，用于处理 JSON 和其他数据格式
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_urlencoded = "0.7"
+
+# 异步运行时，为 Actix Web 提供动力
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+# 用于在开发环境中从 .env 文件加载环境变量，方便配置
+dotenvy = "0.15"
+
+# 日志框架的通用接口 (Facade)
+log = "0.4"
+
+# 用于将静态前端文件嵌入到最终的二进制程序中
+rust-embed = "8.0"
+# 根据文件路径猜测 MIME 类型，用于设置正确的 Content-Type 响应头
+mime_guess = "2.0"
+
+# 随机数生成，用于创建唯一的订阅密钥
+rand = { version = "0.8", default-features = false, features = ["std", "std_rng", "getrandom"] }
+# 高性能的嵌入式键值 (K/V) 数据库，用于持久化存储订阅信息
+redb = "3"
+
+# 用于将程序转换为后台守护进程
+daemonize = "0.5"
+
+# 强大的命令行参数解析库，支持环境变量和默认值
+clap = { version = "4", features = ["derive", "env"] }
+
+# 功能丰富的日志记录实现，支持同时输出到控制台和文件
+fern = { version = "0.7", features = ["colored"] }
+# 用于在日志中添加格式化的日期和时间戳
+chrono = "0.4"
+
+# 基于 rustls 的 HTTP 客户端，用于发送推送请求
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots", "json"] }
+# 用于实现自定义错误类型
+thiserror = "1.0"
+# 用于解析推送服务 URL
+url = "2.5"
+# 用于 Base64URL 编码和解码
+base64 = "0.22"
+
+# --- 纯 Rust 加密库依赖 ---
+# P-256 椭圆曲线加密，用于 ECDH 和 ECDSA (VAPID)
+p256 = { version = "0.13", features = ["ecdsa", "ecdh", "pem"] }
+# SHA-256 哈希算法
+sha2 = "0.10"
+# HKDF 密钥派生函数
+hkdf = "0.12"
+# AES-GCM 对称加密算法
+aes-gcm = "0.10"
+
+# 针对发布 (release) 模式的编译优化配置
+[profile.release]
+lto = true           # 开启链接时优化 (Link-Time Optimization)，提升性能并减小体积
+codegen-units = 1    # 使用单个代码生成单元，最大化内联和优化机会
+strip = true         # 自动剥离二进制文件中的调试符号和不必要信息，显著减小体积
+opt-level = "z"      # 优化级别设置为 "z"，优先考虑减小二进制文件大小，而不是极致速度
+panic = "abort"      # 在发生 panic 时直接终止程序，而不是展开堆栈，可以减小体积
+
+# 定义最终生成的可执行文件
+[[bin]]
+name = "pulsar"
+path = "src/main.rs"

@@ -1,0 +1,211 @@
+# 工作流名称
+name: Build and Release
+
+# 触发条件：
+# 1. 当在 GitHub 上发布一个新的 Release 时
+# 2. 允许在 Actions 页面手动触发
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+# 全局环境变量，方便统一管理
+env:
+  APP_NAME: pulsar
+  BACKEND_DIR: backend
+  FRONTEND_DIR: frontend
+
+# 为工作流中的所有任务设置默认权限
+permissions:
+  # 'contents: write' 是必需的，以便 gh CLI 可以上传附件到 Release
+  contents: write
+
+jobs:
+  # --- 任务 1: 编译前端静态资源 ---
+  build-frontend:
+    name: Build Frontend
+    runs-on: ubuntu-latest
+    steps:
+      # 步骤 1.1: 检出代码
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 步骤 1.2: 设置 Node.js 环境
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # 步骤 1.3: 安装前端依赖
+      - name: Install frontend dependencies
+        run: npm install
+        working-directory: ${{ env.FRONTEND_DIR }}
+
+      # 步骤 1.4: 运行构建脚本
+      - name: Build frontend assets
+        run: npm run build:app
+        working-directory: ${{ env.FRONTEND_DIR }}
+
+      # 步骤 1.5: 将构建好的 static 目录上传为临时工件
+      - name: Upload static assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-assets
+          path: ${{ env.BACKEND_DIR }}/static/
+          # 临时工件保留1天即可
+          retention-days: 1
+
+  # --- 任务 2: 交叉编译 Linux 后端 ---
+  build-backend-linux:
+    name: Build Backend (Linux)
+    # 依赖 `build-frontend` 任务，必须等待其完成后才能开始
+    needs: build-frontend
+    runs-on: ubuntu-latest
+    # 同时为多个 Linux 目标架构进行编译
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 适用于主流服务器和桌面 (x86-64)
+          - target: x86_64-unknown-linux-gnu
+            name: linux-gnu-amd64
+          # 适用于现代 ARM 服务器和设备 (如 AWS Graviton, 树莓派4/5)
+          - target: aarch64-unknown-linux-gnu
+            name: linux-gnu-arm64
+          # 静态链接版本，兼容性极佳，适用于 Docker (Alpine) 等环境
+          - target: x86_64-unknown-linux-musl
+            name: linux-musl-amd64
+          - target: aarch64-unknown-linux-musl
+            name: linux-musl-arm64
+          # 适用于老旧的 32 位 ARM 设备 (如树莓派2/3)
+          - target: armv7-unknown-linux-gnueabihf
+            name: linux-armv7
+    steps:
+      # 步骤 2.1: 检出代码
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 步骤 2.2: 下载前端构建任务生成的 static 资源
+      - name: Download static assets
+        uses: actions/download-artifact@v4
+        with:
+          name: static-assets
+          path: ${{ env.BACKEND_DIR }}/static/
+
+      # 步骤 2.3: 安装 Rust 工具链
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      # 步骤 2.4: 安装 `cross` 工具，用于简化交叉编译
+      - name: Install cross
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cross
+
+      # 步骤 2.5: 缓存 Cargo 依赖项，加速后续构建
+      - name: Cache Cargo dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: ${{ runner.os }}-cross-${{ matrix.target }}-${{ hashFiles('**/Cargo.lock') }}
+
+      # 步骤 2.6: 使用 cross 进行编译
+      - name: Build binary
+        run: cross build --release --target ${{ matrix.target }} --verbose
+        working-directory: ${{ env.BACKEND_DIR }}
+
+      # 步骤 2.7: 将编译好的二进制文件打包成 .tar.gz 压缩包
+      - name: Pack artifacts
+        shell: bash
+        run: |
+          # 定位到编译产物目录
+          ARTIFACT_DIR="${{ env.BACKEND_DIR }}/target/${{ matrix.target }}/release"
+          
+          # 定义压缩包名称
+          ASSET_NAME="${{ env.APP_NAME }}-${{ matrix.name }}.tar.gz"
+          
+          # 使用 tar 命令进行打包
+          # -C 参数指定了工作目录，这样压缩包内就不会包含多余的父目录
+          tar -C "${ARTIFACT_DIR}" -czf "${ASSET_NAME}" "${{ env.APP_NAME }}"
+          
+          # 将生成的压缩包路径保存到环境变量，供下一步上传使用
+          echo "ASSET_PATH=${ASSET_NAME}" >> $GITHUB_ENV
+
+      # 步骤 2.8: 上传打包好的工件
+      - name: Upload release asset
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP_NAME }}-${{ matrix.name }}
+          path: ${{ env.ASSET_PATH }}
+
+  # --- 任务 3: 发布到 GitHub Release ---
+  publish-assets:
+    name: Publish Assets
+    # 仅当编译成功，并且是由发布或手动事件触发时运行
+    if: success() && (github.event_name == 'release' || github.event_name == 'workflow_dispatch')
+    # 依赖所有架构的编译任务
+    needs: [build-backend-linux]
+    runs-on: ubuntu-latest
+    steps:
+      # 步骤 3.1: 检出代码，为 gh release create --generate-notes 提供 Git 历史
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 步骤 3.2: 下载所有编译任务生成的工件
+      - name: Download all release assets
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          # 匹配所有以 "pulsar" 开头的工件
+          pattern: ${{ env.APP_NAME }}-*
+          # 将所有工件合并到一个目录下
+          merge-multiple: true
+
+      # 步骤 3.3 (条件执行): 如果是手动触发，则自动创建一个新的 Release
+      - name: Create Release for manual trigger
+        # 仅当事件为 workflow_dispatch 时运行此步骤
+        if: github.event_name == 'workflow_dispatch'
+        id: create_release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # 使用日期和时间生成一个唯一的 Nightly 版本标签
+          TAG_NAME="nightly-$(date +%Y%m%d-%H%M%S)"
+          # 使用 gh CLI 创建一个新的 Release
+          # --generate-notes 会自动根据近期的提交生成发布说明
+          gh release create "$TAG_NAME" --title "Nightly Build ${TAG_NAME}" --generate-notes
+          # 将生成的标签名输出，供后续步骤使用
+          echo "tag_name=${TAG_NAME}" >> $GITHUB_OUTPUT
+      
+      # 步骤 3.4: 确定要上传到的 Release 标签
+      - name: Determine release tag
+        id: get_tag
+        run: |
+          # 如果是 'release' 事件，直接使用事件中的标签
+          if [ "${{ github.event_name }}" == "release" ]; then
+            echo "tag_name=${{ github.event.release.tag_name }}" >> $GITHUB_OUTPUT
+          # 如果是手动触发，则使用上一步创建的 Nightly 标签
+          else
+            echo "tag_name=${{ steps.create_release.outputs.tag_name }}" >> $GITHUB_OUTPUT
+          fi
+          
+      # 步骤 3.5: 使用 GitHub CLI 将所有工件上传到目标 Release 页面
+      - name: Upload assets to GitHub Release
+        shell: bash
+        env:
+          # gh CLI 需要此 token 进行身份验证
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # 获取目标标签名
+          TAG_NAME="${{ steps.get_tag.outputs.tag_name }}"
+          echo "Uploading assets to release: ${TAG_NAME}"
+          
+          # 遍历 release-assets 目录下的所有压缩包并上传
+          # --clobber 参数允许覆盖同名文件，方便重新运行
+          gh release upload "${TAG_NAME}" release-assets/* --clobber

@@ -1,0 +1,93 @@
+{
+  "appName": "Pulsar",
+  "description": "A simple and powerful self-hosted push notification service.",
+  "nav": {
+    "home": "Home",
+    "history": "History",
+    "settings": "Settings"
+  },
+  "settings": {
+    "servers": {
+      "title": "Server Management",
+      "addPlaceholder": "Enter new server address",
+      "addButton": "Add Server",
+      "deleteButton": "Delete Server",
+      "deleteConfirm": "Are you sure you want to delete this server?\n{server}"
+    },
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "accentColor": "Accent Color",
+    "navPosition": "Nav Position",
+    "top": "Top",
+    "bottom": "Bottom"
+  },
+  "home": {
+    "serverAddress": "Server Address",
+    "serverStatus": {
+      "ok": "Connected",
+      "error": "Connection Failed"
+    },
+    "status": {
+      "initializing": "Initializing...",
+      "unsupported": "Push messaging is not supported by your browser.",
+      "ready": "This device is subscribed and ready to receive notifications.",
+      "notSubscribed": "Click the button below to subscribe to push notifications.",
+      "initFailed": "Initialization failed. {message}",
+      "subscribing": "Subscribing...",
+      "permission": "Requesting notification permission...",
+      "registering": "Registering with server...",
+      "sending": "Sending...",
+      "subscribeFailed": "Subscription failed. Please allow notifications and try again.",
+      "subscribeSuccess": "Subscription successful!",
+      "unsubscribing": "Unsubscribing...",
+      "unsubscribeSuccess": "Unsubscribed successfully. You can subscribe again anytime.",
+      "unsubscribeFailed": "Unsubscription failed. Please try again."
+    },
+    "subscribe": "Subscribe to Notifications",
+    "unsubscribe": "Unsubscribe This Device",
+    "yourKey": "Your Key",
+    "yourKeyDesc": "This is the unique key for this device. Keep it secret.",
+    "pushUrlExample": "Push URL Example",
+    "urlDescBodyOnly": "With body only:",
+    "urlDescTitleBody": "With title and body:",
+    "pushUrlPlaceholder": {
+      "title": "Your-Title",
+      "body": "Your-Message-Here"
+    },
+    "sendPush": "Send Push",
+    "pushKeyPlaceholder": "Push Key (defaults to yours)",
+    "pushTitlePlaceholder": "Title (optional)",
+    "pushBodyPlaceholder": "Message Body",
+    "sendButton": "Send",
+
+    "dialog": {
+      "unsubscribeTitle": "Unsubscribe Device",
+      "unsubscribeMessage": "Are you sure you want to unsubscribe this device? You will no longer receive notifications.",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
+    },
+
+    "alert": {
+      "keyCopied": "Key copied to clipboard!",
+      "urlCopied": "URL copied to clipboard!",
+      "pushSent": "Push sent successfully!",
+      "pushFailed": "Failed to send push: {message}"
+    }
+  },
+  "history": {
+    "title": "History",
+    "selectAll": "Select All",
+    "sort": "Sort:",
+    "sortNewest": "Newest",
+    "sortOldest": "Oldest",
+    "deleteSelected": "Delete ({count})",
+    "clearAll": "Clear All",
+    "empty": "No notifications received yet.",
+    "deleteConfirm": "Delete {count} selected notifications?",
+    "clearConfirm": "Are you sure you want to delete ALL notifications? This cannot be undone."
+  }
+}

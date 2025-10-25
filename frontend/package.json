@@ -1,0 +1,26 @@
+{
+  "name": "Pulsar",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:app": "vite build --outDir ../backend/static --emptyOutDir",
+    "build:pages": "vite build && cp _worker.js dist/",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vue": "^3.5.22",
+    "vue-i18n": "^11.1.12",
+    "workbox-precaching": "^7.3.0"
+  },
+  "devDependencies": {
+    "@vite-pwa/assets-generator": "^1.0.2",
+    "@vitejs/plugin-vue": "^6.0.1",
+    "sharp": "^0.34.4",
+    "sharp-ico": "^0.1.5",
+    "vite": "^7.1.7",
+    "vite-plugin-pwa": "^1.1.0"
+  }
+}

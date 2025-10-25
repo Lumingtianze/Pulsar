@@ -1,0 +1,93 @@
+{
+  "appName": "Pulsar",
+  "description": "一个简单且功能强大的自托管推送通知服务。",
+  "nav": {
+    "home": "主页",
+    "history": "历史",
+    "settings": "设置"
+  },
+  "settings": {
+      "servers": {
+      "title": "服务器管理",
+      "addPlaceholder": "输入新的服务器地址",
+      "addButton": "添加服务器",
+      "deleteButton": "删除服务器",
+      "deleteConfirm": "您确定要删除此服务器吗？\n{server}"
+    },
+    "title": "设置",
+    "language": "语言",
+    "theme": "主题",
+    "light": "亮色",
+    "dark": "暗色",
+    "system": "跟随系统",
+    "accentColor": "主题色",
+    "navPosition": "导航栏位置",
+    "top": "顶部",
+    "bottom": "底部"
+  },
+  "home": {
+    "serverAddress": "服务器地址",
+    "serverStatus": {
+      "ok": "已连接",
+      "error": "连接失败"
+    },
+    "status": {
+      "initializing": "正在初始化...",
+      "unsupported": "您的浏览器不支持消息推送。",
+      "ready": "此设备已订阅并准备好接收通知。",
+      "notSubscribed": "点击下方按钮以订阅消息推送。",
+      "initFailed": "初始化失败。{message}",
+      "subscribing": "正在订阅...",
+      "permission": "正在请求通知权限...",
+      "registering": "正在注册到服务器...",
+      "sending": "正在发送...",
+      "subscribeFailed": "订阅失败。请允许通知后重试。",
+      "subscribeSuccess": "订阅成功！",
+      "unsubscribing": "正在退订...",
+      "unsubscribeSuccess": "退订成功。您可以随时重新订阅。",
+      "unsubscribeFailed": "退订失败。请重试。"
+    },
+    "subscribe": "订阅消息推送",
+    "unsubscribe": "退订此设备",
+    "yourKey": "您的密钥",
+    "yourKeyDesc": "这是此设备的唯一密钥，请妥善保管。",
+    "pushUrlExample": "推送URL示例",
+    "urlDescBodyOnly": "仅包含内容:",
+    "urlDescTitleBody": "包含标题和内容:",
+    "pushUrlPlaceholder": {
+      "title": "你的标题",
+      "body": "你的消息内容"
+    },
+    "sendPush": "发送推送",
+    "pushKeyPlaceholder": "推送密钥 (默认为您自己的)",
+    "pushTitlePlaceholder": "标题 (可选)",
+    "pushBodyPlaceholder": "消息正文",
+    "sendButton": "发送",
+
+    "dialog": {
+      "unsubscribeTitle": "退订设备",
+      "unsubscribeMessage": "您确定要退订此设备吗？您将不再收到通知。",
+      "confirm": "确认",
+      "cancel": "取消"
+    },
+
+    "alert": {
+      "keyCopied": "密钥已复制到剪贴板！",
+      "urlCopied": "URL已复制到剪贴板！",
+      "pushSent": "推送发送成功！",
+      "pushFailed": "发送推送失败: {message}"
+    }
+  },
+  "history": {
+    "title": "历史记录",
+    "selectAll": "全选",
+    "sort": "排序:",
+    "sortNewest": "最新",
+    "sortOldest": "最旧",
+    "deleteSelected": "删除({count})",
+    "clearAll": "全部清除",
+    "empty": "暂无通知记录。",
+    "deleteConfirm": "确定删除选中的 {count} 条通知吗？",
+    "clearConfirm": "您确定要删除所有通知吗？此操作无法撤销。"
+  }
+}
